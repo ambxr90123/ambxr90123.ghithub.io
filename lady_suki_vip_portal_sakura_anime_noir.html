@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lady Suki VIP | Encuentros Exclusivos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Shippori Mincho (Estilo Japonés Serif de Alta Gama) & Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700&family=Shippori+Mincho:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        jpBlack: '#060406',       // Negro carbón con matriz de tinta sumi
+                        jpCard: '#110C10',        // Tarjetas oscuras elegantes
+                        sakuraDelicate: '#FFC5D3', // Rosa pastel delicado
+                        sakuraMuted: '#E29CA7',    // Rosa viejo sutil
+                        goldKyoto: '#D4AF37',      // Oro tradicional
+                        goldSilk: '#F4E3B1',       // Oro seda claro
+                        textPearl: '#F7F2F4',      // Blanco perla suave
+                    },
+                    fontFamily: {
+                        japanese: ['"Shippori Mincho"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #060406;
+            color: #F7F2F4;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Lienzo interactivo de Sakura y Estrellas */
+        #interactive-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Brillo sutil de Neón Tradicional */
+        .pink-glow {
+            box-shadow: 0 0 20px rgba(255, 197, 211, 0.15);
+        }
+
+        .gold-text-glow {
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+        }
+
+        .pink-text-glow {
+            text-shadow: 0 0 12px rgba(255, 197, 211, 0.5);
+        }
+
+        /* Paneles de Cristal Estilo Puerta Shoji */
+        .shoji-panel {
+            background: rgba(17, 12, 16, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 197, 211, 0.1);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .shoji-panel:hover {
+            border-color: rgba(255, 197, 211, 0.3);
+            box-shadow: 0 10px 30px rgba(255, 197, 211, 0.05);
+            transform: translateY(-2px);
+        }
+
+        /* Botón Deluxe Minimalista */
+        .btn-kyoto {
+            background: linear-gradient(135deg, #FFC5D3 0%, #E29CA7 100%);
+            color: #060406;
+            letter-spacing: 0.2em;
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-kyoto:hover:not([disabled]) {
+            background: linear-gradient(135deg, #F7F2F4 0%, #FFC5D3 100%);
+            box-shadow: 0 0 25px rgba(255, 197, 211, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-kyoto {
+            border: 1px solid rgba(255, 197, 211, 0.3);
+            color: #FFC5D3;
+            letter-spacing: 0.2em;
+            transition: all 0.4s ease;
+        }
+
+        .btn-outline-kyoto:hover {
+            border-color: #FFC5D3;
+            background-color: rgba(255, 197, 211, 0.05);
+            box-shadow: 0 0 15px rgba(255, 197, 211, 0.1);
+        }
+
+        /* Temas de color dinámicos controlados por JS */
+        .theme-sakura { --main-color: #FFC5D3; }
+        .theme-night { --main-color: #A78BFA; }
+        .theme-silk { --main-color: #D4AF37; }
+
+        /* Scrollbar Kyoto */
+        .kyoto-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .kyoto-scroll::-webkit-scrollbar-track {
+            background: #060406;
+        }
+
+        .kyoto-scroll::-webkit-scrollbar-thumb {
+            background: #FFC5D3;
+            border-radius: 2px;
+        }
+
+        .content-layer {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Animaciones para los dibujos lineales del fondo */
+        @keyframes floatArt {
+            0% { transform: translateY(0px) rotate(0deg); opacity: 0.25; }
+            50% { transform: translateY(-15px) rotate(2deg); opacity: 0.4; }
+            100% { transform: translateY(0px) rotate(0deg); opacity: 0.25; }
+        }
+
+        .floating-drawing {
+            animation: floatArt 8s ease-in-out infinite;
+        }
+
+        /* Animación de balanceo para campanilla Furin */
+        @keyframes sway {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(12deg); }
+        }
+        .sway-active {
+            animation: sway 3s ease-in-out infinite;
+            transform-origin: top center;
+        }
+
+        /* Animación flotante física para el Chibi */
+        @keyframes chibiFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .chibi-animated {
+            animation: chibiFloat 3.5s ease-in-out infinite;
+        }
+
+        /* Giro Chibi */
+        @keyframes chibiSpin {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.15); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        .chibi-spinning {
+            animation: chibiSpin 0.75s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Animación de Meneito para la cola del Chibi */
+        @keyframes tailWag {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-15deg); }
+        }
+        .animate-tail {
+            animation: tailWag 1.8s ease-in-out infinite;
+            transform-origin: 75px 90px;
+        }
+
+        /* Animación de orejas con tics tiernos */
+        @keyframes earTwitchLeft {
+            0%, 90%, 94%, 98%, 100% { transform: rotate(0deg); }
+            92%, 96% { transform: rotate(-6deg); }
+        }
+        .animate-ear-left {
+            animation: earTwitchLeft 4.5s ease-in-out infinite;
+            transform-origin: 23px 22px;
+        }
+
+        @keyframes earTwitchRight {
+            0%, 90%, 94%, 98%, 100% { transform: rotate(0deg); }
+            92%, 96% { transform: rotate(6deg); }
+        }
+        .animate-ear-right {
+            animation: earTwitchRight 4.5s ease-in-out infinite;
+            transform-origin: 77px 22px;
+        }
+    </style>
+</head>
+<body class="kyoto-scroll overflow-x-hidden theme-sakura" id="site-body">
+
+    <!-- LIENZO DE ANIMACIÓN SAKURA INTERACTIVO -->
+    <canvas id="interactive-canvas"></canvas>
+
+    <!-- COMPAÑERO CHIBI INTERACTIVO MEJORADO (Yume-chan: Kitsune Realista de Alta Gama, Rubia con orejitas) -->
+    <div class="fixed left-4 bottom-4 z-50 pointer-events-auto select-none flex flex-col items-start" id="chibi-container">
+        <!-- Globo de Diálogo Chibi -->
+        <div id="chibi-bubble" class="opacity-0 translate-y-2 transition-all duration-300 max-w-[200px] bg-jpCard border border-sakuraDelicate/40 text-textPearl text-[11px] p-3 rounded-2xl shadow-lg mb-2 relative font-sans leading-relaxed">
+            <span id="chibi-text">Bienvenido, sukito!</span>
+            <!-- Flecha del globo -->
+            <div class="absolute bottom-[-5px] left-8 w-2.5 h-2.5 bg-jpCard border-r border-b border-sakuraDelicate/40 rotate-45"></div>
+        </div>
+        
+        <!-- Yume-chan: Kitsune Rubia de Anime con físicas en cola y orejas -->
+        <div id="chibi-sprite" class="chibi-animated cursor-pointer transition-transform duration-300 hover:scale-105 active:scale-95" onclick="clickChibi()">
+            <svg width="95" height="125" viewBox="0 0 100 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <!-- Degradado para cabello rubio brillante tridimensional -->
+                    <linearGradient id="blondeHair" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFFAD0"/>
+                        <stop offset="35%" stop-color="#FFD666"/>
+                        <stop offset="75%" stop-color="#F39C12"/>
+                        <stop offset="100%" stop-color="#B7730E"/>
+                    </linearGradient>
+                    <!-- Ojos de anime profundos y cristalinos -->
+                    <linearGradient id="animeEyes" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#2C0C1E"/>
+                        <stop offset="40%" stop-color="#7D1E4B"/>
+                        <stop offset="100%" stop-color="#FFA6C9"/>
+                    </linearGradient>
+                    <!-- Sonrojo de mejillas en capas -->
+                    <radialGradient id="blushGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#FFA6C9" stop-opacity="0.75"/>
+                        <stop offset="100%" stop-color="#FFA6C9" stop-opacity="0"/>
+                    </radialGradient>
+                    <!-- Sombra suave para la cara -->
+                    <radialGradient id="faceShadow" cx="50%" cy="50%" r="50%">
+                        <stop offset="85%" stop-color="#FFF4F0" stop-opacity="1"/>
+                        <stop offset="100%" stop-color="#FCDAD5" stop-opacity="1"/>
+                    </radialGradient>
+                    <!-- Pelaje interno de orejas de zorro -->
+                    <linearGradient id="innerEar" x1="0%" y1="100%" x2="0%" y2="0%">
+                        <stop offset="0%" stop-color="#FFA6C9" stop-opacity="0.8"/>
+                        <stop offset="100%" stop-color="#FFF0F2" stop-opacity="1"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Cola de zorrito kitsune animada -->
+                <g id="chibi-tail" class="animate-tail">
+                    <path d="M75,102 C94,99 99,80 91,72 C83,64 74,80 73,92 Z" fill="url(#blondeHair)" stroke="#B7730E" stroke-width="0.8"/>
+                    <!-- Punta de la cola suave -->
+                    <path d="M88,77 C93,76 91,84 86,88 C83,90 81,82 88,77 Z" fill="#FFC5D3"/>
+                </g>
+
+                <!-- Orejita de Zorro Izquierda (Animada) -->
+                <g id="chibi-ear-left" class="animate-ear-left">
+                    <path d="M12,40 C5,15 22,3 34,22 C30,30 25,35 12,40 Z" fill="url(#blondeHair)" stroke="#B7730E" stroke-width="1"/>
+                    <path d="M16,36 C10,21 21,12 28,24 C25,28 21,31 16,36 Z" fill="url(#innerEar)"/>
+                </g>
+
+                <!-- Orejita de Zorro Derecha (Animada) -->
+                <g id="chibi-ear-right" class="animate-ear-right">
+                    <path d="M88,40 C95,15 78,3 66,22 C70,30 75,35 88,40 Z" fill="url(#blondeHair)" stroke="#B7730E" stroke-width="1"/>
+                    <path d="M84,36 C90,21 79,12 72,24 C75,28 79,31 84,36 Z" fill="url(#innerEar)"/>
+                </g>
+
+                <!-- Cabello Trasero Rubio -->
+                <path d="M18,48 C15,75 22,95 28,95 C40,95 40,78 50,78 C60,78 60,95 72,95 C78,95 85,75 82,48 Z" fill="url(#blondeHair)"/>
+
+                <!-- Cabeza -->
+                <circle cx="50" cy="55" r="31" fill="url(#faceShadow)" stroke="#E29CA7" stroke-width="0.8"/>
+
+                <!-- Pelo Rubio (Flequillo Anime con puntas y reflejos) -->
+                <path d="M18,46 C24,25 76,25 82,46 C74,38 65,40 50,34 C35,40 26,38 18,46 Z" fill="url(#blondeHair)"/>
+                <!-- Mechones que enmarcan la cara -->
+                <path d="M19,45 C15,62 18,78 22,82 L24,80 L21,45 Z" fill="#FFEAA7"/>
+                <path d="M81,45 C85,62 82,78 78,82 L76,80 L79,45 Z" fill="#FFEAA7"/>
+                <!-- Brillo del cabello en forma de halo -->
+                <path d="M30,35 Q50,28 70,35" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.75" fill="none"/>
+
+                <!-- Ojos Grandes de Anime Cristalino con Brillo Realista -->
+                <!-- Ojo Izquierdo -->
+                <ellipse cx="36" cy="55" rx="6" ry="9" fill="url(#animeEyes)"/>
+                <ellipse cx="34.5" cy="52" rx="2.5" ry="4" fill="#FFFFFF"/> <!-- Brillo de luz superior -->
+                <circle cx="38" cy="59" r="1.2" fill="#FFFFFF"/> <!-- Brillo de luz inferior -->
+                <path d="M29,51 C32,46 41,47 43,52" stroke="#1D0310" stroke-width="2" stroke-linecap="round" fill="none"/> <!-- Pestaña superior -->
+                
+                <!-- Ojo Derecho -->
+                <ellipse cx="64" cy="55" rx="6" ry="9" fill="url(#animeEyes)"/>
+                <ellipse cx="62.5" cy="52" rx="2.5" ry="4" fill="#FFFFFF"/> <!-- Brillo de luz superior -->
+                <circle cx="66" cy="59" r="1.2" fill="#FFFFFF"/> <!-- Brillo de luz inferior -->
+                <path d="M57,51 C59,46 68,47 71,52" stroke="#1D0310" stroke-width="2" stroke-linecap="round" fill="none"/> <!-- Pestaña superior -->
+
+                <!-- Cejas finas de anime -->
+                <path d="M30,45 Q35.5,41 41,44" stroke="#8A6715" stroke-width="0.8" fill="none"/>
+                <path d="M59,45 Q64.5,41 70,44" stroke="#8A6715" stroke-width="0.8" fill="none"/>
+
+                <!-- Sonrojo detallado de las mejillas -->
+                <circle cx="28" cy="63" r="5" fill="url(#blushGlow)"/>
+                <circle cx="72" cy="63" r="5" fill="url(#blushGlow)"/>
+
+                <!-- Boca feliz de anime -->
+                <path d="M47,62 C48.5,64.5 51.5,64.5 53,62" stroke="#2C0C1E" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+
+                <!-- Kimono de Seda Tradicional -->
+                <path d="M34,85 L66,85 L62,112 L38,112 Z" fill="#FFC5D3" stroke="#E29CA7" stroke-width="0.8"/>
+                <!-- Cuello del kimono cruzado -->
+                <path d="M41,85 L50,96 L59,85" stroke="#FFFFFF" stroke-width="1.5" fill="none"/>
+                <!-- Cinturón Obi de Oro tradicional -->
+                <rect x="36" y="91" width="28" height="7" fill="#D4AF37" rx="0.5"/>
+                <path d="M47,91 L53,91 L50,98 Z" fill="#FFEAA7"/>
+
+                <!-- Mangas del Kimono -->
+                <path d="M34,85 C26,92 24,102 28,105 C32,107 36,98 36,92" fill="#E29CA7" stroke="#C37B86" stroke-width="0.5"/>
+                <path d="M66,85 C74,92 76,102 72,105 C68,107 64,98 64,92" fill="#E29CA7" stroke="#C37B86" stroke-width="0.5"/>
+
+                <!-- Sandalias tradicionales -->
+                <rect x="41" y="112" width="7" height="6" fill="#FFF5F5" rx="1.5" stroke="#E29CA7" stroke-width="0.5"/>
+                <rect x="52" y="112" width="7" height="6" fill="#FFF5F5" rx="1.5" stroke="#E29CA7" stroke-width="0.5"/>
+
+                <!-- Decoración de flor en el pelo -->
+                <circle cx="73" cy="40" r="4.5" fill="#FF4D80"/>
+                <circle cx="73" cy="40" r="1.5" fill="#FFFFFF"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Campanilla Tradicional de Viento (Fūrin) Interactiva en el lateral -->
+    <div class="fixed right-4 top-28 z-50 pointer-events-auto select-none hidden sm:block">
+        <button onclick="ringChime()" class="focus:outline-none flex flex-col items-center group" title="Toca para oír la brisa">
+            <!-- El colgante de cristal -->
+            <div id="furin-bell" class="sway-active transition-all duration-300">
+                <svg width="40" height="150" viewBox="0 0 40 150" fill="none" class="text-sakuraDelicate">
+                    <!-- Hilo superior -->
+                    <line x1="20" y1="0" x2="20" y2="30" stroke="currentColor" stroke-width="1" stroke-dasharray="2 1" />
+                    <!-- Campana de cristal -->
+                    <path d="M10,50 C10,35 30,35 30,50 C30,55 35,58 35,62 L5,62 C5,58 10,55 10,50 Z" fill="rgba(255, 197, 211, 0.15)" stroke="currentColor" stroke-width="1.2"/>
+                    <!-- El badajo -->
+                    <circle cx="20" cy="72" r="3" fill="currentColor" />
+                    <!-- Hilo del colgante -->
+                    <line x1="20" y1="62" x2="20" y2="90" stroke="currentColor" stroke-width="1"/>
+                    <!-- Papel tanzaku (tira de deseos tradicional de papel) -->
+                    <rect x="15" y="90" width="10" height="45" fill="rgba(255, 197, 211, 0.2)" stroke="currentColor" stroke-width="0.8" rx="1"/>
+                    <!-- Letras decorativas tradicionales -->
+                    <line x1="20" y1="98" x2="20" y2="127" stroke="currentColor" stroke-width="0.5" stroke-dasharray="1 3"/>
+                </svg>
+            </div>
+            <span class="text-[8px] uppercase tracking-widest text-sakuraMuted font-light opacity-0 group-hover:opacity-100 transition-opacity mt-1">Escuchar</span>
+        </button>
+    </div>
+
+    <!-- Decoraciones Japonesas Lineales del Fondo (SVGs de Trazo Fino) -->
+    <div class="absolute left-6 top-[22%] w-48 h-48 pointer-events-none floating-drawing opacity-30 select-none z-0 hidden lg:block">
+        <!-- Sakura branch line art -->
+        <svg viewBox="0 0 100 100" class="w-full h-full text-sakuraDelicate" stroke="currentColor" fill="none" stroke-width="0.7">
+            <path d="M10,90 Q40,70 60,40 T90,10" />
+            <path d="M30,77 Q45,60 50,55" />
+            <path d="M55,44 Q70,35 75,30" />
+            <circle cx="60" cy="40" r="4" />
+            <circle cx="90" cy="10" r="5" />
+            <circle cx="30" cy="77" r="3.5" />
+            <circle cx="50" cy="55" r="4" />
+            <circle cx="75" cy="30" r="4.5" />
+        </svg>
+    </div>
+
+    <div class="absolute right-8 top-[45%] w-56 h-56 pointer-events-none floating-drawing opacity-20 select-none z-0 hidden lg:block" style="animation-delay: 2s;">
+        <!-- Traditional Japanese Fan (Abanico) -->
+        <svg viewBox="0 0 120 120" class="w-full h-full text-goldKyoto" stroke="currentColor" fill="none" stroke-width="0.7">
+            <path d="M10,90 C10,90 20,40 60,30 C100,40 110,90 110,90 Z" />
+            <path d="M60,110 L10,90 M60,110 L25,75 M60,110 L42,61 M60,110 L60,30 M60,110 L78,61 M60,110 L95,75 M60,110 L110,90" />
+            <circle cx="60" cy="110" r="2" fill="currentColor" />
+        </svg>
+    </div>
+
+    <div class="absolute left-10 top-[70%] w-44 h-44 pointer-events-none floating-drawing opacity-25 select-none z-0 hidden lg:block" style="animation-delay: 4s;">
+        <!-- Origami Crane (Grulla) -->
+        <svg viewBox="0 0 100 100" class="w-full h-full text-sakuraDelicate" stroke="currentColor" fill="none" stroke-width="0.8">
+            <path d="M50,15 L20,45 L50,85 L80,45 Z" />
+            <path d="M50,15 L50,85" />
+            <path d="M20,45 L80,45" />
+            <path d="M20,45 L40,40 L50,15" />
+            <path d="M80,45 L60,40 L50,15" />
+            <path d="M20,45 L10,35" />
+            <path d="M80,45 L95,55" />
+        </svg>
+    </div>
+
+    <!-- Menú de Navegación Minimalista -->
+    <header class="fixed top-0 left-0 w-full z-50 bg-jpBlack/80 backdrop-blur-md border-b border-sakuraDelicate/10 content-layer">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+            <a href="#" class="font-japanese text-lg md:text-2xl tracking-[0.25em] font-medium text-textPearl flex items-center gap-2">
+                <span class="text-sakuraDelicate pink-text-glow">SUKI</span>
+                <span class="text-[9px] uppercase font-sans tracking-[0.4em] text-goldKyoto font-medium border-l border-sakuraDelicate/20 pl-3">VIP</span>
+            </a>
+            
+            <nav class="hidden md:flex space-x-12 text-[10px] uppercase tracking-[0.25em] text-gray-300 font-medium">
+                <a href="#inicio" class="hover:text-sakuraDelicate transition-colors duration-300">Inicio</a>
+                <a href="#tarifas" class="hover:text-sakuraDelicate transition-colors duration-300">Tarifas</a>
+                <a href="#importante" class="hover:text-sakuraDelicate transition-colors duration-300">Condiciones</a>
+                <a href="#verificacion" class="hover:text-sakuraDelicate transition-colors duration-300">Verificación</a>
+                <a href="#contacto" class="hover:text-sakuraDelicate transition-colors duration-300">Contacto</a>
+            </nav>
+
+            <a href="#reservar-ahora" class="border border-sakuraDelicate/30 text-sakuraDelicate px-5 py-2 text-[9px] uppercase tracking-[0.2em] hover:bg-sakuraDelicate hover:text-jpBlack hover:border-sakuraDelicate transition-all duration-300">
+                Reservar
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero / Portada de Alta Estética Femenina -->
+    <section id="inicio" class="relative min-h-screen flex items-center justify-center pt-24 overflow-hidden content-layer">
+        <!-- Resplandor central delicado en el fondo -->
+        <div class="absolute top-[35%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-sakuraDelicate/5 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div class="max-w-4xl mx-auto px-6 text-center z-10 py-12">
+            
+            <!-- Delicado emblema circular -->
+            <div class="flex justify-center items-center mb-6">
+                <div class="w-10 h-[1px] bg-sakuraDelicate/40"></div>
+                <div class="mx-3 w-6 h-6 rounded-full border border-sakuraDelicate/30 flex items-center justify-center">
+                    <div class="w-2 h-2 rounded-full bg-sakuraDelicate"></div>
+                </div>
+                <div class="w-10 h-[1px] bg-sakuraDelicate/40"></div>
+            </div>
+
+            <p class="text-[10px] uppercase tracking-[0.4em] text-sakuraDelicate font-semibold mb-3">LADY SUKI VIP</p>
+            
+            <h1 class="font-japanese text-4xl md:text-7xl font-bold tracking-[0.1em] text-textPearl leading-tight uppercase">
+                Encuentros Exclusivos
+            </h1>
+
+            <!-- Mensaje Único "Bienvenido" -->
+            <p class="text-xs uppercase tracking-[0.45em] text-sakuraDelicate mt-10 mb-8 font-light">
+                Bienvenido
+            </p>
+            
+            <!-- Divisor tradicional fino -->
+            <div class="my-6 max-w-xs mx-auto opacity-70 flex items-center justify-center space-x-2">
+                <div class="h-[1px] w-12 bg-sakuraDelicate/20"></div>
+                <div class="w-1.5 h-1.5 rotate-45 border border-sakuraDelicate bg-transparent"></div>
+                <div class="h-[1px] w-12 bg-sakuraDelicate/20"></div>
+            </div>
+
+            <p class="font-serif italic text-sm md:text-lg text-gray-300 font-light max-w-2xl mx-auto leading-relaxed">
+                A continuación encontrarás las tarifas disponibles, información importante y medios de contacto para coordinar tu encuentro.
+            </p>
+
+            <div class="mt-12 flex flex-col sm:flex-row justify-center items-center gap-6">
+                <a href="#tarifas" class="w-full sm:w-auto px-10 py-4 btn-kyoto text-[10px] font-semibold uppercase">
+                    Ver Tarifas
+                </a>
+                <a href="#reservar-ahora" class="w-full sm:w-auto px-10 py-4 btn-outline-kyoto text-[10px] font-semibold uppercase">
+                    Simulador Cita
+                </a>
+            </div>
+        </div>
+
+        <!-- Indicador de Scroll -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 text-center hidden md:block">
+            <div class="w-[1px] h-10 bg-gradient-to-b from-sakuraDelicate/60 to-transparent mx-auto"></div>
+        </div>
+    </section>
+
+    <!-- Sección de Tarifas (Shoji Minimalista) -->
+    <section id="tarifas" class="py-24 relative content-layer">
+        <div class="max-w-6xl mx-auto px-6">
+            
+            <div class="text-center mb-20">
+                <h2 class="font-japanese text-3xl md:text-5xl font-bold text-textPearl mt-2">✦ TARIFAS</h2>
+                <div class="w-12 h-[1px] bg-sakuraDelicate/30 mx-auto mt-4"></div>
+            </div>
+
+            <!-- Grilla de Tarifas -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                
+                <!-- 30 minutos -->
+                <div class="shoji-panel p-8 rounded-none text-center flex flex-col justify-between relative group">
+                    <div class="absolute top-4 right-4 text-sakuraDelicate/10 text-2xl font-japanese select-none">壱</div>
+                    <div>
+                        <div class="w-10 h-10 border border-sakuraDelicate/20 flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-4 h-4 text-sakuraDelicate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </div>
+                        <h3 class="font-japanese text-base font-semibold text-textPearl mb-2">Sesión Express</h3>
+                        <p class="text-[10px] text-gray-400 uppercase tracking-widest mb-6">30 minutos</p>
+                        <p class="font-sans text-2xl text-goldKyoto font-semibold tracking-wider">$100.000</p>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-sakuraDelicate/10">
+                        <p class="text-xs text-gray-400 font-light italic">Atención discreta, personalizada y de gran calidez.</p>
+                    </div>
+                </div>
+
+                <!-- 1 hora -->
+                <div class="shoji-panel p-8 rounded-none text-center flex flex-col justify-between relative group border-sakuraDelicate/40 bg-jpCard">
+                    <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-sakuraDelicate text-jpBlack text-[8px] uppercase tracking-[0.25em] px-4 py-1.5 font-semibold">Preferido</span>
+                    <div class="absolute top-4 right-4 text-sakuraDelicate/10 text-2xl font-japanese select-none">弐</div>
+                    <div>
+                        <div class="w-10 h-10 border border-sakuraDelicate/40 flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-4 h-4 text-sakuraDelicate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 12"/></svg>
+                        </div>
+                        <h3 class="font-japanese text-base font-semibold text-textPearl mb-2">Sesión Estándar</h3>
+                        <p class="text-[10px] text-gray-400 uppercase tracking-widest mb-6">1 hora</p>
+                        <p class="font-sans text-2xl text-goldKyoto font-semibold tracking-wider">$180.000</p>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-sakuraDelicate/10">
+                        <p class="text-xs text-gray-400 font-light italic">La duración ideal para deleitarse con calma.</p>
+                    </div>
+                </div>
+
+                <!-- 1 hora 30 min -->
+                <div class="shoji-panel p-8 text-center flex flex-col justify-between relative group">
+                    <div class="absolute top-4 right-4 text-sakuraDelicate/10 text-2xl font-japanese select-none">参</div>
+                    <div>
+                        <div class="w-10 h-10 border border-sakuraDelicate/20 flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-4 h-4 text-sakuraDelicate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 16"/></svg>
+                        </div>
+                        <h3 class="font-japanese text-base font-semibold text-textPearl mb-2">Sesión Extendida</h3>
+                        <p class="text-[10px] text-gray-400 uppercase tracking-widest mb-6">1 hora 30 min</p>
+                        <p class="font-sans text-2xl text-goldKyoto font-semibold tracking-wider">$250.000</p>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-sakuraDelicate/10">
+                        <p class="text-xs text-gray-400 font-light italic">Perfecto para una pausa profunda y sin apuros.</p>
+                    </div>
+                </div>
+
+                <!-- 2 horas -->
+                <div class="shoji-panel p-8 text-center flex flex-col justify-between relative group">
+                    <div class="absolute top-4 right-4 text-sakuraDelicate/10 text-2xl font-japanese select-none">肆</div>
+                    <div>
+                        <div class="w-10 h-10 border border-sakuraDelicate/20 flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-4 h-4 text-sakuraDelicate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 12 18"/></svg>
+                        </div>
+                        <h3 class="font-japanese text-base font-semibold text-textPearl mb-2">Sesión Suprema</h3>
+                        <p class="text-[10px] text-gray-400 uppercase tracking-widest mb-6">2 horas</p>
+                        <p class="font-sans text-2xl text-goldKyoto font-semibold tracking-wider">$320.000</p>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-sakuraDelicate/10">
+                        <p class="text-xs text-gray-400 font-light italic">Dedicación completa e ininterrumpida.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Selector de Atmósfera -->
+    <section class="py-12 relative content-layer bg-jpCard/30 border-y border-sakuraDelicate/10">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <span class="text-[9px] uppercase tracking-[0.3em] text-sakuraDelicate font-semibold">Sintonía del Viento</span>
+            <h2 class="font-japanese text-xl font-bold text-textPearl mt-1 mb-6">Elige el Color de la Cita</h2>
+            
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-4 max-w-lg mx-auto">
+                <button onclick="setTheme('sakura')" id="btn-sakura" class="w-full py-3 px-6 bg-sakuraDelicate/10 border border-sakuraDelicate/50 text-sakuraDelicate text-[10px] uppercase tracking-wider font-semibold focus:outline-none transition-all">
+                    Flor de Cerezo
+                </button>
+                <button onclick="setTheme('night')" id="btn-night" class="w-full py-3 px-6 bg-transparent border border-white/10 text-gray-400 text-[10px] uppercase tracking-wider focus:outline-none transition-all">
+                    Brisa Nocturna
+                </button>
+                <button onclick="setTheme('silk')" id="btn-silk" class="w-full py-3 px-6 bg-transparent border border-white/10 text-gray-400 text-[10px] uppercase tracking-wider focus:outline-none transition-all">
+                    Seda Dorada
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Concierge de Turnos (Calculadora Interactiva Muy Simple) -->
+    <section id="reservar-ahora" class="py-24 relative content-layer bg-jpBlack">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span class="text-[10px] uppercase tracking-[0.3em] text-sakuraDelicate font-semibold">Planificación Directa</span>
+                <h2 class="font-japanese text-2xl md:text-4xl font-bold text-textPearl mt-2">Reservas y Presupuesto</h2>
+                <div class="w-12 h-[1px] bg-sakuraDelicate/30 mx-auto mt-4"></div>
+            </div>
+
+            <!-- Panel de la Calculadora -->
+            <div class="shoji-panel p-8 md:p-12 rounded-none relative">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    
+                    <!-- Configuración -->
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-[0.2em] text-sakuraSoft font-semibold mb-4">1. Tiempo Deseado</label>
+                            <div class="space-y-3">
+                                <label class="flex items-center p-4 bg-jpBlack/50 border border-sakuraDelicate/15 hover:border-sakuraDelicate/50 cursor-pointer transition-all">
+                                    <input type="radio" name="duracion" value="100000" data-label="30 minutos" checked class="accent-sakuraDelicate h-4 w-4" onchange="calcularReserva()">
+                                    <span class="ml-4 text-xs text-textPearl tracking-wider">30 minutos — <span class="text-goldKyoto font-medium">$100.000</span></span>
+                                </label>
+                                <label class="flex items-center p-4 bg-jpBlack/50 border border-sakuraDelicate/15 hover:border-sakuraDelicate/50 cursor-pointer transition-all">
+                                    <input type="radio" name="duracion" value="180000" data-label="1 hora" class="accent-sakuraDelicate h-4 w-4" onchange="calcularReserva()">
+                                    <span class="ml-4 text-xs text-textPearl tracking-wider">1 hora — <span class="text-goldKyoto font-medium">$180.000</span></span>
+                                </label>
+                                <label class="flex items-center p-4 bg-jpBlack/50 border border-sakuraDelicate/15 hover:border-sakuraDelicate/50 cursor-pointer transition-all">
+                                    <input type="radio" name="duracion" value="250000" data-label="1 hora 30 minutos" class="accent-sakuraDelicate h-4 w-4" onchange="calcularReserva()">
+                                    <span class="ml-4 text-xs text-textPearl tracking-wider">1 hora 30 min — <span class="text-goldKyoto font-medium">$250.000</span></span>
+                                </label>
+                                <label class="flex items-center p-4 bg-jpBlack/50 border border-sakuraDelicate/15 hover:border-sakuraDelicate/50 cursor-pointer transition-all">
+                                    <input type="radio" name="duracion" value="320000" data-label="2 horas" class="accent-sakuraDelicate h-4 w-4" onchange="calcularReserva()">
+                                    <span class="ml-4 text-xs text-textPearl tracking-wider">2 horas — <span class="text-goldKyoto font-medium">$320.000</span></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Opción de asegurar turno (Seña Opcional pero recomendada) -->
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-[0.2em] text-sakuraSoft font-semibold mb-3">2. Reserva del Horario</label>
+                            <div class="space-y-3">
+                                <label class="flex items-start p-4 bg-jpBlack/50 border border-sakuraDelicate/30 rounded-none cursor-pointer hover:border-sakuraDelicate transition-all">
+                                    <input type="radio" name="opcionSena" value="con_sena" checked class="accent-sakuraDelicate h-4.5 w-4.5 mt-0.5" onchange="calcularReserva()">
+                                    <div class="ml-3">
+                                        <span class="text-xs text-textPearl font-semibold tracking-wider block">Asegurar Turno (Seña Opcional)</span>
+                                        <span class="text-[9px] text-gray-400 leading-normal block mt-1">
+                                            Recomendado para congelar tu horario, asegurar la reserva y evitar cancelaciones. Se abona el 50% anticipado por transferencia.
+                                        </span>
+                                    </div>
+                                </label>
+                                <label class="flex items-start p-4 bg-jpBlack/50 border border-sakuraDelicate/10 rounded-none cursor-pointer hover:border-sakuraDelicate transition-all">
+                                    <input type="radio" name="opcionSena" value="sin_sena" class="accent-sakuraDelicate h-4.5 w-4.5 mt-0.5" onchange="calcularReserva()">
+                                    <div class="ml-3">
+                                        <span class="text-xs text-textPearl font-light tracking-wider block">Cita Tentativa (Sin Seña)</span>
+                                        <span class="text-[9px] text-gray-400 leading-normal block mt-1">
+                                            El turno no queda bloqueado en la agenda. Está sujeto a disponibilidad de último momento y posible cancelación de nuestra parte.
+                                        </span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-[0.2em] text-sakuraSoft font-semibold mb-3">3. Medio de Pago del Saldo</label>
+                            <select id="metodoPago" class="w-full bg-jpBlack border border-sakuraDelicate/20 text-textPearl py-4 px-4 focus:outline-none focus:border-sakuraDelicate text-xs tracking-wider rounded-none" onchange="calcularReserva()">
+                                <option value="Efectivo (en el encuentro)">Efectivo (en el encuentro)</option>
+                                <option value="Transferencia Bancaria">Transferencia Bancaria</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Visualizador de Liquidación con Paso Interactivo -->
+                    <div class="bg-jpBlack/40 p-8 border border-sakuraDelicate/10 flex flex-col justify-between">
+                        <div>
+                            <p class="text-[9px] uppercase tracking-[0.2em] text-sakuraDelicate font-semibold mb-6">Resumen del Servicio</p>
+                            <div class="space-y-4 text-xs">
+                                <div class="flex justify-between border-b border-sakuraDelicate/10 pb-2">
+                                    <span class="text-gray-400">Duración:</span>
+                                    <span id="resumenDuracion" class="font-medium text-textPearl">30 minutos</span>
+                                </div>
+                                <div class="flex justify-between border-b border-sakuraDelicate/10 pb-2">
+                                    <span class="text-gray-400">Tipo de Reserva:</span>
+                                    <span id="resumenReserva" class="font-medium text-goldKyoto uppercase font-semibold">Turno Asegurado</span>
+                                </div>
+                                <div class="flex justify-between border-b border-sakuraDelicate/10 pb-2">
+                                    <span class="text-gray-400">Atmósfera:</span>
+                                    <span id="resumenAtmosphere" class="font-medium text-sakuraDelicate uppercase">Flor de Cerezo</span>
+                                </div>
+                                <div class="flex justify-between border-b border-sakuraDelicate/10 pb-2">
+                                    <span class="text-gray-400">Pago del Saldo:</span>
+                                    <span id="resumenPago" class="font-medium text-textPearl">Efectivo</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="my-6">
+                            <div class="flex justify-between items-baseline mb-3">
+                                <span class="text-xs text-gray-300 font-semibold uppercase tracking-wider">Total:</span>
+                                <span id="calcTotal" class="text-2xl font-japanese text-textPearl font-bold">$100.000</span>
+                            </div>
+                            
+                            <!-- Bloque de Seña Condicional -->
+                            <div id="panel-seña" class="p-4 bg-sakuraDelicate/5 border border-sakuraDelicate/15 mb-4">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <span class="text-[9px] text-sakuraDelicate uppercase tracking-[0.15em] font-bold block">Seña / Anticipo (50%):</span>
+                                        <span class="text-[8px] text-roseGold font-medium">Únicamente vía Transferencia</span>
+                                    </div>
+                                    <span id="calcSena" class="text-xl font-japanese text-sakuraDelicate font-semibold">$50.000</span>
+                                </div>
+                            </div>
+
+                            <div id="panel-tentativo" class="p-4 bg-jpCard/60 border border-yellow-500/20 mb-4 hidden">
+                                <span class="text-[9px] text-goldKyoto uppercase tracking-[0.15em] font-bold block">Reserva Tentativa</span>
+                                <span class="text-[8.5px] text-gray-400 leading-normal block mt-1">
+                                    No requiere abono de seña anticipada, pero el horario no está garantizado. Puedes cambiar esta opción para asegurar tu cita.
+                                </span>
+                            </div>
+
+                            <!-- Paso de Verificación Interactivo Obligatorio -->
+                            <div class="p-3 bg-jpCard/60 border border-sakuraDelicate/10 rounded-none mb-3">
+                                <label class="flex items-start cursor-pointer group">
+                                    <input type="checkbox" id="check-confirm" class="accent-sakuraDelicate h-4.5 w-4.5 rounded-none mt-0.5 border-sakuraDelicate/40" onchange="toggleBookingButton()">
+                                    <span class="ml-3 text-[10px] text-gray-400 group-hover:text-textPearl transition-colors leading-relaxed">
+                                        He leído, comprendo y acepto las pautas de reserva expuestas y el proceso de validación confidencial.
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <!-- Botón Inicialmente Deshabilitado por Diseño Sutil -->
+                            <a id="btnReservarWhatsApp" href="#" target="_blank" class="w-full py-4 btn-kyoto text-center font-bold text-xs uppercase tracking-widest block transition-all opacity-40 cursor-not-allowed pointer-events-none" id="booking-link">
+                                Solicitar Turno
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Información Importante (Original con detalles de seña opcional) -->
+    <section id="importante" class="py-24 relative content-layer bg-jpCard/20 border-t border-sakuraDelicate/10">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                
+                <div>
+                    <span class="text-[10px] uppercase tracking-[0.3em] text-sakuraDelicate font-semibold">Términos Clave</span>
+                    <h2 class="font-japanese text-3xl md:text-5xl font-bold text-textPearl mt-2 mb-6">✦ IMPORTANTE</h2>
+                    <p class="text-gray-300 leading-relaxed text-xs md:text-sm font-light mb-6">
+                        Para la correcta coordinación y seguridad mutua, se solicita contemplar detalladamente cada una de las condiciones previas.
+                    </p>
+                    <div class="p-6 border-l-2 border-sakuraDelicate bg-jpCard/40 italic text-gray-300 text-xs font-light leading-relaxed">
+                        "Al solicitar información o reservar un turno, se entiende que has leído y aceptado estas condiciones."
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    
+                    <div class="shoji-panel p-5 flex items-start space-x-4">
+                        <div class="w-2 h-2 rounded-full bg-sakuraDelicate mt-2"></div>
+                        <p class="text-xs text-gray-300 font-light leading-relaxed">✦ Para coordinar un encuentro se solicita verificación previa obligatoria.</p>
+                    </div>
+
+                    <div class="shoji-panel p-5 flex items-start space-x-4">
+                        <div class="w-2 h-2 rounded-full bg-sakuraDelicate mt-2"></div>
+                        <p class="text-xs text-gray-300 font-light leading-relaxed">✦ El abono de la seña es opcional; sin embargo, los turnos se confirman de forma garantizada únicamente con el adelanto previo del 50%.</p>
+                    </div>
+
+                    <div class="shoji-panel p-5 flex items-start space-x-4">
+                        <div class="w-2 h-2 rounded-full bg-sakuraDelicate mt-2"></div>
+                        <p class="text-xs text-gray-300 font-light leading-relaxed">✦ No se realizan reservas exclusivas ni bloqueos absolutos de horario sin seña.</p>
+                    </div>
+
+                    <div class="shoji-panel p-5 flex items-start space-x-4">
+                        <div class="w-2 h-2 rounded-full bg-sakuraDelicate mt-2"></div>
+                        <p class="text-xs text-gray-300 font-light leading-relaxed">✦ Consultar disponibilidad de agenda antes de efectuar cualquier pago o transferencia bancaria.</p>
+                    </div>
+
+                    <div class="shoji-panel p-5 flex items-start space-x-4">
+                        <div class="w-2 h-2 rounded-full bg-sakuraDelicate mt-2"></div>
+                        <p class="text-xs text-gray-300 font-light leading-relaxed">✦ Atención discreta, personalizada y con horarios limitados.</p>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Verificación Previa y Seguridad -->
+    <section id="verificacion" class="py-24 relative content-layer bg-jpBlack border-t border-sakuraDelicate/10">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <span class="text-[10px] uppercase tracking-[0.3em] text-sakuraDelicate font-semibold">Privacidad Garantizada</span>
+            <h2 class="font-japanese text-3xl md:text-4xl font-bold text-textPearl mt-2 mb-6">✦ VERIFICACIÓN PREVIA</h2>
+            <div class="w-12 h-[1px] bg-sakuraDelicate/30 mx-auto mb-8"></div>
+            
+            <p class="font-serif italic text-sm md:text-base text-gray-300 max-w-2xl mx-auto leading-relaxed mb-12">
+                Para una mayor seguridad y tranquilidad de ambas partes, se solicita realizar una breve verificación antes de coordinar el encuentro.
+            </p>
+
+            <div class="shoji-panel p-8 max-w-lg mx-auto">
+                <div class="w-10 h-10 border border-sakuraDelicate/25 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div class="w-3 h-3 bg-sakuraDelicate rounded-full"></div>
+                </div>
+                <h4 class="font-japanese text-sm font-semibold text-textPearl mb-4">Requisitos de Validación Obligatorios</h4>
+                <p class="text-xs text-gray-400 font-light leading-relaxed mb-6">
+                    La verificación previa es un requisito obligatorio para acceder a los encuentros. Al ponerse en contacto, necesitaremos que nos facilite de forma confidencial:
+                </p>
+                
+                <div class="space-y-3.5 text-left max-w-xs mx-auto text-xs text-gray-200 font-light pb-2">
+                    <div class="flex items-center space-x-3 pb-2 border-b border-sakuraDelicate/10">
+                        <span class="text-sakuraDelicate">✦</span>
+                        <span><strong>Una foto de su rostro</strong> (nítida y actual)</span>
+                    </div>
+                    <div class="flex items-center space-x-3 pb-2 border-b border-sakuraDelicate/10">
+                        <span class="text-sakuraDelicate">✦</span>
+                        <span><strong>Nombre completo</strong></span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <span class="text-sakuraDelicate">✦</span>
+                        <span><strong>Edad</strong> (mayoría de edad excluyente)</span>
+                    </div>
+                </div>
+                
+                <p class="text-[10px] text-sakuraMuted font-light italic mt-6">
+                    Toda la información se trata bajo estrictas políticas de discreción y secreto profesional, eliminándose tras la confirmación de la cita.
+                </p>
+            </div>
+
+            <!-- Métodos de pago (SEÑA OPCIONAL - CONSULTAR WHATSAPP) -->
+            <div class="mt-16 max-w-xl mx-auto bg-jpCard border border-sakuraDelicate/15 p-8 shadow-lg">
+                <div class="flex justify-center mb-4 text-goldKyoto">
+                    <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <rect x="2" y="5" width="20" height="14" rx="2" />
+                        <line x1="2" y1="10" x2="22" y2="10" />
+                    </svg>
+                </div>
+                <span class="text-[10px] uppercase tracking-[0.25em] text-sakuraDelicate font-semibold block mb-3">✦ MÉTODOS DE PAGO</span>
+                <p class="text-xs text-gray-300 leading-relaxed font-light max-w-md mx-auto mb-6">
+                    Aceptamos efectivo para abonar al encontrarnos. El abono anticipado de la seña es opcional pero ideal para asegurar tu momento.
+                </p>
+                <div class="p-5 bg-sakuraDelicate/5 border border-sakuraDelicate/20 rounded-none max-w-md mx-auto">
+                    <div class="w-2 h-2 rounded-full bg-goldKyoto mx-auto mb-2"></div>
+                    <p class="text-[11px] text-textPearl leading-relaxed font-medium mb-4">
+                        El anticipo de reserva es opcional. Si deseas asegurar el turno y bloquear el horario de forma definitiva, el abono del 50% debe ser sí o sí mediante Transferencia Bancaria. Por favor, solicita el CBU de manera privada escribiéndome a WhatsApp.
+                    </p>
+                    <a href="https://wa.me/5493875374804?text=Hola%20Lady%20Suki%20VIP%2C%20deseo%20consultar%20los%20datos%20de%20transferencia%20para%20asegurar%20mi%20reserva." target="_blank" class="inline-block px-5 py-2.5 bg-sakuraDelicate/10 border border-sakuraDelicate/40 text-[9px] uppercase tracking-widest text-sakuraDelicate hover:bg-sakuraDelicate hover:text-jpBlack font-bold transition-all duration-300">
+                        Consultar Datos de Cuenta
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Redes Sociales y Canales Oficiales -->
+    <section id="contacto" class="py-24 bg-jpBlack relative border-t border-sakuraDelicate/10 content-layer">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <span class="text-[10px] uppercase tracking-[0.3em] text-sakuraDelicate font-semibold">✦ REDES SOCIALES</span>
+            <h2 class="font-japanese text-3xl md:text-5xl font-bold text-textPearl mt-2 mb-12">Medios de Contacto</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
+                
+                <!-- WhatsApp -->
+                <a href="https://wa.me/5493875374804" target="_blank" class="shoji-panel p-8 flex flex-col items-center justify-center group">
+                    <div class="w-10 h-10 border border-sakuraDelicate/20 rounded-full flex items-center justify-center mb-4 group-hover:bg-sakuraDelicate transition-all duration-300">
+                        <svg class="w-4 h-4 text-sakuraDelicate group-hover:text-jpBlack transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                    </div>
+                    <h4 class="font-japanese text-sm font-semibold text-textPearl">✦ WhatsApp</h4>
+                    <span class="text-xs text-sakuraDelicate mt-3 font-light tracking-wider">3875374804</span>
+                </a>
+
+                <!-- Instagram -->
+                <a href="https://instagram.com/a.vcrx" target="_blank" class="shoji-panel p-8 flex flex-col items-center justify-center group">
+                    <div class="w-10 h-10 border border-sakuraDelicate/20 rounded-full flex items-center justify-center mb-4 group-hover:bg-sakuraDelicate transition-all duration-300">
+                        <svg class="w-4 h-4 text-sakuraDelicate group-hover:text-jpBlack transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                    </div>
+                    <h4 class="font-japanese text-sm font-semibold text-textPearl">✦ Instagram</h4>
+                    <span class="text-xs text-sakuraDelicate mt-3 font-light tracking-wider">a.vcrx</span>
+                </a>
+
+                <!-- Facebook (CORREGIDO CON LA RUTA NUEVA SOLICITADA) -->
+                <a href="https://www.facebook.com/valentinacuffaro.suki" target="_blank" class="shoji-panel p-8 flex flex-col items-center justify-center group">
+                    <div class="w-10 h-10 border border-sakuraDelicate/20 rounded-full flex items-center justify-center mb-4 group-hover:bg-sakuraDelicate transition-all duration-300">
+                        <svg class="w-4 h-4 text-sakuraDelicate group-hover:text-jpBlack transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                    </div>
+                    <h4 class="font-japanese text-sm font-semibold text-textPearl">✦ Facebook</h4>
+                    <span class="text-xs text-sakuraDelicate mt-3 font-light tracking-wider">Ambar Valentina Cuffaro</span>
+                </a>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-jpBlack border-t border-sakuraDelicate/15 py-12 text-center text-xs text-gray-500 relative z-10 content-layer">
+        <div class="max-w-4xl mx-auto px-6">
+            <h3 class="font-japanese text-lg tracking-[0.25em] font-semibold text-textPearl mb-2">
+                ✦ LADY SUKI VIP
+            </h3>
+            <p class="text-[9px] uppercase tracking-[0.2em] text-sakuraDelicate mb-6">Reservas sujetas a disponibilidad. Cupos limitados</p>
+            
+            <div class="max-w-xs mx-auto mb-6 opacity-30">
+                <div class="h-[1px] w-full bg-sakuraDelicate"></div>
+            </div>
+            
+            <p class="text-[10px] text-gray-600 max-w-lg mx-auto leading-relaxed">
+                Este portal oficial tiene fines informativos y de organización de agenda exclusiva. Para acceder a la misma, se requiere mayoría de edad (+18). Toda consulta se procesa con confidencialidad absoluta.
+            </p>
+            
+            <p class="text-[9px] text-gray-600 tracking-wider mt-6">&copy; 2026 LADY SUKI VIP. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- LÓGICA INTERACTIVA SAKURA & PRESUPUESTO -->
+    <script>
+        // CONFIGURACIÓN CANVAS PARTÍCULAS SAKURA Y DESTELLOS DE ANIME
+        const canvas = document.getElementById('interactive-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let petals = [];
+        let mouseX = -1000;
+        let mouseY = -1000;
+        let activeThemeColor = '#FFC5D3'; // Rosa pastel predeterminado
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class SakuraPetal {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height;
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = -20;
+                this.size = Math.random() * 8 + 5;
+                this.speedY = Math.random() * 1.1 + 0.4;
+                this.speedX = Math.random() * 0.8 - 0.4;
+                this.opacity = Math.random() * 0.5 + 0.15;
+                this.angle = Math.random() * 360;
+                this.spinSpeed = Math.random() * 1.5 - 0.75;
+                this.isSparkle = Math.random() > 0.85; // Algunos son destellos de luz pura
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.angle += this.spinSpeed;
+
+                // Repulsión física interactiva con el mouse/dedo
+                let dx = this.x - mouseX;
+                let dy = this.y - mouseY;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance < 120) {
+                    let force = (120 - distance) / 120;
+                    this.x += (dx / distance) * force * 4;
+                    this.y += (dy / distance) * force * 4;
+                }
+
+                if (this.y > canvas.height + 20 || this.x < -20 || this.x > canvas.width + 20) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle * Math.PI / 180);
+                
+                if (this.isSparkle) {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                    ctx.beginPath();
+                    // Destello de 4 puntas estilo anime
+                    ctx.moveTo(0, -this.size * 1.2);
+                    ctx.lineTo(this.size * 0.3, -this.size * 0.3);
+                    ctx.lineTo(this.size * 1.2, 0);
+                    ctx.lineTo(this.size * 0.3, this.size * 0.3);
+                    ctx.lineTo(0, this.size * 1.2);
+                    ctx.lineTo(-this.size * 0.3, this.size * 0.3);
+                    ctx.lineTo(-this.size * 1.2, 0);
+                    ctx.lineTo(-this.size * 0.3, -this.size * 0.3);
+                    ctx.closePath();
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = activeThemeColor + Math.floor(this.opacity * 255).toString(16).padStart(2, '0');
+                    ctx.beginPath();
+                    // Forma delicada de hoja tradicional
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(-this.size, -this.size * 0.6, -this.size, this.size * 0.6, 0, this.size);
+                    ctx.bezierCurveTo(this.size, this.size * 0.6, this.size, -this.size * 0.6, 0, 0);
+                    ctx.fill();
+                }
+                
+                ctx.restore();
+            }
+        }
+
+        const maxPetals = 45; // Densidad balanceada para mantener la interactividad fluida
+        for (let i = 0; i < maxPetals; i++) {
+            petals.push(new SakuraPetal());
+        }
+
+        // Estela de ratón interactiva sutil
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+
+            // Spawn ocasional para dar rastro mágico
+            if (Math.random() > 0.7) {
+                let p = new SakuraPetal();
+                p.x = mouseX + (Math.random() * 30 - 15);
+                p.y = mouseY + (Math.random() * 30 - 15);
+                p.speedY = Math.random() * 0.8 + 0.2;
+                p.speedX = Math.random() * 0.6 - 0.3;
+                p.opacity = Math.random() * 0.4 + 0.15;
+                petals.push(p);
+                if (petals.length > 90) {
+                    petals.shift();
+                }
+            }
+        });
+
+        window.addEventListener('mouseleave', () => {
+            mouseX = -1000;
+            mouseY = -1000;
+        });
+
+        // Click Burst (Explosión mágica al pulsar)
+        window.addEventListener('click', (e) => {
+            spawnParticlesAt(e.clientX, e.clientY, 6);
+        });
+
+        function spawnParticlesAt(x, y, count) {
+            for (let i = 0; i < count; i++) {
+                let p = new SakuraPetal();
+                p.x = x;
+                p.y = y;
+                p.speedY = Math.random() * 3 - 1.5;
+                p.speedX = Math.random() * 3 - 1.5;
+                p.size = Math.random() * 8 + 5;
+                petals.push(p);
+                setTimeout(() => {
+                    petals.shift();
+                }, 3500);
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            petals.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+
+        // INTERACCIÓN DE LA CAMPANILLA (FURIN)
+        function ringChime() {
+            const chime = document.getElementById('furin-bell');
+            
+            // Efecto de sway vigoroso por el clic
+            chime.classList.remove('sway-active');
+            void chime.offsetWidth; // Trigger reflow para reiniciar la animación
+            chime.style.animation = "sway 1s ease-in-out 3"; // Oscilación más rápida al tocar
+            
+            // Spawn de pétalos desde la posición de la campana
+            const rect = chime.getBoundingClientRect();
+            spawnParticlesAt(rect.left + 20, rect.top + 50, 15);
+
+            setTimeout(() => {
+                chime.style.animation = "";
+                chime.classList.add('sway-active');
+            }, 3000);
+        }
+
+
+        // LOGICA DE CAMBIO DE ATMOSFERAS (SET THEMING)
+        let chosenThemeName = "Flor de Cerezo";
+
+        function setTheme(theme) {
+            const body = document.getElementById('site-body');
+            const btnSakura = document.getElementById('btn-sakura');
+            const btnNight = document.getElementById('btn-night');
+            const btnSilk = document.getElementById('btn-silk');
+
+            // Resetear clases de botones
+            [btnSakura, btnNight, btnSilk].forEach(btn => {
+                btn.className = "w-full py-3 px-6 bg-transparent border border-white/10 text-gray-400 text-[10px] uppercase tracking-wider focus:outline-none transition-all";
+            });
+
+            body.classList.remove('theme-sakura', 'theme-night', 'theme-silk');
+
+            if (theme === 'sakura') {
+                body.classList.add('theme-sakura');
+                btnSakura.className = "w-full py-3 px-6 bg-sakuraDelicate/10 border border-sakuraDelicate/50 text-sakuraDelicate text-[10px] uppercase tracking-wider font-semibold focus:outline-none transition-all";
+                activeThemeColor = '#FFC5D3';
+                chosenThemeName = "Flor de Cerezo";
+            } else if (theme === 'night') {
+                body.classList.add('theme-night');
+                btnNight.className = "w-full py-3 px-6 bg-indigo-500/10 border border-indigo-500/50 text-indigo-300 text-[10px] uppercase tracking-wider font-semibold focus:outline-none transition-all";
+                activeThemeColor = '#93C5FD'; // Azul brisa
+                chosenThemeName = "Brisa Nocturna";
+            } else if (theme === 'silk') {
+                body.classList.add('theme-silk');
+                btnSilk.className = "w-full py-3 px-6 bg-yellow-500/10 border border-yellow-500/50 text-goldSilk text-[10px] uppercase tracking-wider font-semibold focus:outline-none transition-all";
+                activeThemeColor = '#E2BA6E'; // Oro suave
+                chosenThemeName = "Seda Dorada";
+            }
+
+            document.getElementById('resumenAtmosphere').innerText = chosenThemeName;
+            calcularReserva();
+        }
+
+
+        // CONFIRMACIÓN INTERACTIVA DEL PASO PREVIO
+        function toggleBookingButton() {
+            const isChecked = document.getElementById('check-confirm').checked;
+            const btn = document.getElementById('btnReservarWhatsApp');
+            
+            if (isChecked) {
+                btn.classList.remove('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
+                btn.classList.add('pink-glow');
+            } else {
+                btn.classList.add('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
+                btn.classList.remove('pink-glow');
+            }
+        }
+
+
+        // CALCULADORA DE TARIFAS INTERACTIVA Y ENVÍO A WHATSAPP
+        function calcularReserva() {
+            const duracionRadios = document.getElementsByName('duracion');
+            let valorSeleccionado = 100000;
+            let etiquetaDuracion = "30 minutos";
+            
+            for (let i = 0; i < duracionRadios.length; i++) {
+                if (duracionRadios[i].checked) {
+                    valorSeleccionado = parseInt(duracionRadios[i].value);
+                    etiquetaDuracion = duracionRadios[i].getAttribute('data-label');
+                    break;
+                }
+            }
+
+            // Validar opción de seña
+            const opcionesSena = document.getElementsByName('opcionSena');
+            let quiereSena = "con_sena";
+            for (let i = 0; i < opcionesSena.length; i++) {
+                if (opcionesSena[i].checked) {
+                    quiereSena = opcionesSena[i].value;
+                    break;
+                }
+            }
+
+            const selectPago = document.getElementById('metodoPago');
+            const medioPago = selectPago.value;
+
+            const total = valorSeleccionado;
+            const sena = total * 0.5;
+
+            // Formato de moneda argentina
+            const formatter = new Intl.NumberFormat('es-AR', {
+                style: 'currency',
+                currency: 'ARS',
+                minimumFractionDigits: 0
+            });
+
+            // Actualizar interfaz sutilmente según la opción de seña
+            const panelSena = document.getElementById('panel-seña');
+            const panelTentativo = document.getElementById('panel-tentativo');
+            let stringReserva = "Turno Asegurado con Seña";
+
+            if (quiereSena === 'con_sena') {
+                panelSena.classList.remove('hidden');
+                panelTentativo.classList.add('hidden');
+                document.getElementById('resumenReserva').innerText = "Turno Asegurado";
+                document.getElementById('resumenReserva').className = "font-medium text-goldKyoto uppercase font-semibold";
+                stringReserva = "Asegurar y Reservar horario con anticipo (Seña del 50% por Transferencia)";
+            } else {
+                panelSena.classList.add('hidden');
+                panelTentativo.classList.remove('hidden');
+                document.getElementById('resumenReserva').innerText = "Cita Tentativa";
+                document.getElementById('resumenReserva').className = "font-medium text-gray-400 uppercase";
+                stringReserva = "Cita Tentativa sin seña (Sujeta a disponibilidad de último momento)";
+            }
+
+            // Actualizar textos
+            document.getElementById('resumenDuracion').innerText = etiquetaDuracion;
+            document.getElementById('resumenPago').innerText = medioPago;
+            document.getElementById('calcTotal').innerText = formatter.format(total);
+            document.getElementById('calcSena').innerText = formatter.format(sena);
+
+            // Armar mensaje formal y discreto
+            const nroTelefono = "5493875374804";
+            const mensaje = `Hola Lady Suki VIP, me contacto desde tu sitio web oficial para consultar disponibilidad de agenda.
+
+Opciones de mi consulta:
+- Duración de la cita: ${etiquetaDuracion}
+- Sintonía / Atmósfera: ${chosenThemeName}
+- Tipo de Reserva: ${stringReserva}
+- Total estipulado: ${formatter.format(total)}
+${quiereSena === 'con_sena' ? `- Anticipo de seña solicitado (50%): ${formatter.format(sena)} (Deseo obtener el CBU para la transferencia)` : ''}
+- Medio de pago del saldo: ${medioPago}
+
+Comprendo que se solicita nombre, edad y una foto de mi rostro para la verificación de seguridad obligatoria. Quedo a la espera de coordinar los detalles.`;
+
+            const mensajeCodificado = encodeURIComponent(mensaje);
+            const urlWhatsApp = `https://wa.me/${nroTelefono}?text=${mensajeCodificado}`;
+            
+            document.getElementById('btnReservarWhatsApp').setAttribute('href', urlWhatsApp);
+        }
+
+
+        // LÓGICA DEL COMPAÑERO CHIBI INTERACTIVO ACTUALIZADO ("Yume-chan")
+        const chibiPhrases = [
+            "¡Hola, sukito! Soy Yume-chan. ¿Te gustaría agendar una cita mágica con Lady Suki?",
+            "Recuerda, sukito, el pago de la seña es opcional, ¡pero es la única forma de asegurar tu horario preferido!",
+            "Si deseas que tu turno quede congelado y bloqueado en la agenda, elige la seña por transferencia, sukito.",
+            "Toda nuestra atención se maneja con absoluta discreción y delicadeza, sukito.",
+            "¡Recuerda que para la validación necesitaremos tu nombre, edad y una foto de tu rostro, sukito! Es por la seguridad de ambos.",
+            "Toca mi cascabel o la campanilla Furin de la derecha para purificar la brisa, sukito.",
+            "¡Qué alegría verte por aquí, sukito! Que pases un día maravilloso."
+        ];
+
+        let bubbleTimeout;
+
+        function showChibiBubble(text) {
+            const bubble = document.getElementById('chibi-bubble');
+            const textSpan = document.getElementById('chibi-text');
+            
+            clearTimeout(bubbleTimeout);
+            
+            textSpan.innerText = text;
+            bubble.classList.remove('opacity-0', 'translate-y-2');
+            bubble.classList.add('opacity-100', 'translate-y-0');
+
+            // Ocultar globo automáticamente después de 6 segundos
+            bubbleTimeout = setTimeout(() => {
+                bubble.classList.remove('opacity-100', 'translate-y-0');
+                bubble.classList.add('opacity-0', 'translate-y-2');
+            }, 6000);
+        }
+
+        function clickChibi() {
+            const chibiSprite = document.getElementById('chibi-sprite');
+            
+            // Añadir animación de giro acrobático
+            chibiSprite.classList.add('chibi-spinning');
+            
+            // Elegir frase al azar que llame "sukito" al usuario
+            const randomPhrase = chibiPhrases[Math.floor(Math.random() * chibiPhrases.length)];
+            showChibiBubble(randomPhrase);
+
+            // Spawn de partículas desde el chibi
+            const rect = chibiSprite.getBoundingClientRect();
+            spawnParticlesAt(rect.left + 45, rect.top + 45, 12);
+
+            setTimeout(() => {
+                chibiSprite.classList.remove('chibi-spinning');
+            }, 750);
+        }
+
+        // Mostrar bienvenida del Chibi en la carga inicial de la página
+        window.addEventListener('DOMContentLoaded', () => {
+            calcularReserva();
+            toggleBookingButton(); 
+            
+            setTimeout(() => {
+                showChibiBubble("¡Hola, sukito! Bienvenido al portal de Lady Suki. Soy Yume-chan, haz clic en mí si tienes dudas.");
+            }, 1500);
+        });
+    </script>
+</body>
+</html>
