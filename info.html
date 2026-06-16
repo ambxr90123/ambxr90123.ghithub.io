@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lady Suki | Experiencia Sakura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,700&family=Inter:wght@300;400&display=swap');
+        
+        body { background: #000000; color: #fff5f7; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+        
+        #bg-canvas { position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+        
+        .glass { 
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 182, 193, 0.2);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-pink {
+            background: linear-gradient(135deg, #ffc8dd 0%, #ffafcc 100%);
+            border: none;
+            color: #5d4a52;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            transition: all 0.4s;
+            border-radius: 50px;
+            display: inline-block;
+            text-align: center;
+        }
+        .btn-pink:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(255, 175, 204, 0.5); }
+    </style>
+</head>
+<body class="antialiased">
+    <canvas id="bg-canvas"></canvas>
+    
+    <main class="relative z-10 max-w-xl mx-auto p-8 space-y-10">
+        <header class="text-center space-y-2">
+            <h1 class="text-5xl italic text-[#ffafcc]">Lady Suki</h1>
+            <p class="text-[10px] tracking-[0.4em] text-[#ffc8dd] uppercase">Respeto • Discreto • Exclusivo</p>
+        </header>
+
+        <section class="glass p-8 space-y-4">
+            <h2 class="text-2xl text-[#ffafcc] border-b border-[#ffafcc]/30 pb-2">SERVICIO DE SEXO</h2>
+            <ul class="text-sm space-y-2 text-white/80 list-disc pl-4">
+                <li>Higiene: Es necesario que vengan depilados (zona íntima, barba y bigote) y con impecable higiene corporal y bucal.</li>
+                <li>Protección: Obligatoria. No realizo sexo oral ni anal (no negociable).</li>
+            </ul>
+        </section>
+
+        <section class="glass p-8 space-y-4">
+            <h2 class="text-2xl text-[#ffafcc] border-b border-[#ffafcc]/30 pb-2">SEGURIDAD Y LOGÍSTICA</h2>
+            <p class="text-sm text-white/80 leading-relaxed">Verificación obligatoria de rostro, nombre y edad. Si no se cumple, no se concreta la gestión. Se atiende con turnos previos. Si tenés vehículo, me pasás a buscar; sino, coordinamos punto de encuentro con discreción absoluta.</p>
+        </section>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div class="glass p-5">
+                <h3 class="text-sm font-bold text-[#ffafcc] mb-3 uppercase tracking-widest">PERMITIDO</h3>
+                <ul class="text-xs space-y-1.5 text-white/80 list-disc pl-4">
+                    <li>Caricias y nalgadas</li>
+                    <li>Besos (Trato novios / Serv. 1h+)</li>
+                    <li>Sexo vaginal</li>
+                    <li>Sexo oral (yo lo hago)</li>
+                    <li>Eyaculación (abdomen, pechos, rostro, glúteos o pies)</li>
+                </ul>
+            </div>
+            <div class="glass p-5">
+                <h3 class="text-sm font-bold text-[#ffafcc] mb-3 uppercase tracking-widest">NO PERMITIDO</h3>
+                <ul class="text-xs space-y-1.5 text-white/80 list-disc pl-4">
+                    <li>Ahorcar</li>
+                    <li>Abofetear</li>
+                    <li>Jalar el cabello</li>
+                    <li>Falta de respeto</li>
+                </ul>
+            </div>
+        </div>
+
+        <section class="glass p-5">
+            <h3 class="text-sm font-bold text-[#ffafcc] mb-2 uppercase">Nota Adicional</h3>
+            <p class="text-xs text-white/80">Si desea incluir besos en el servicio de acompañante, esto conlleva un recargo adicional. Consulte la tabla de fetiches.</p>
+        </section>
+
+        <div class="text-center pt-4">
+            <a href="https://wa.me/5493875374804?text=Hola%20Lady%20Suki,%20me%20gustaría%20reservar%20un%20turno." target="_blank" class="btn-pink px-10 py-4 font-bold text-sm block">Reservar Turno</a>
+        </div>
+    </main>
+
+    <script>
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let petals = [];
+        
+        function init() {
+            canvas.width = window.innerWidth; 
+            canvas.height = window.innerHeight;
+            petals = Array.from({length: 40}, () => ({
+                x: Math.random()*canvas.width, 
+                y: Math.random()*canvas.height,
+                size: Math.random()*8+4, 
+                speedX: Math.random()*1-0.5,
+                speedY: Math.random()*1+0.5,
+                rotation: Math.random()*Math.PI
+            }));
+        }
+        window.onresize = init; init();
+
+        function animate() {
+            ctx.clearRect(0,0, canvas.width, canvas.height);
+            petals.forEach(p => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                ctx.fillStyle = 'rgba(255, 175, 204, 0.4)';
+                ctx.beginPath();
+                ctx.ellipse(p.x, p.y, p.size, p.size*0.6, p.rotation, 0, Math.PI*2);
+                ctx.fill();
+                if(p.y > canvas.height) p.y = -10;
+                if(p.x > canvas.width) p.x = 0;
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
